@@ -1,0 +1,4 @@
+# Paket dengan build script harus diputuskan eksplisit (pnpm 10+ menolak install di CI jika tidak).
+# protobufjs (dependensi @google/genai) hanya punya postinstall pengecek versi; tidak dibutuhkan.
+allowBuilds:
+  protobufjs: false
