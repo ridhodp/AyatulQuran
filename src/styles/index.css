@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+/*
+ * Design token AyatulQuran. Sumber kebenaran: .claude/skills/ayatulquran-ui/SKILL.md
+ * Palet & font default Tailwind sengaja dimatikan: hanya token di bawah yang bisa dipakai.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --shadow-*: initial;
+
+  /* Terang: kertas & tinta */
+  --color-paper: #f5f0e6;
+  --color-paper-2: #ede6d8;
+  --color-rule: #d9cfbd;
+  --color-ink: #1f1b16;
+  --color-ink-2: #5b5247;
+  --color-ink-3: #6b6155;
+  --color-rubric: #9c3a24;
+  --color-rubric-ink: #fff8f0;
+  --color-focus: #9c3a24;
+  --color-highlight: #f0e2c8;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-arabic: 'Amiri Quran', 'Scheherazade New', serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Hanya untuk elemen yang benar-benar melayang (audio bar, sheet). */
+  --shadow-float: 0 1px 0 var(--color-rule), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* Gelap: kertas di bawah lampu redup, bukan hitam pekat. */
+:root[data-theme='dark'] {
+  --color-paper: #17150f;
+  --color-paper-2: #211e17;
+  --color-rule: #36312a;
+  --color-ink: #ece4d6;
+  --color-ink-2: #b5ab9b;
+  --color-ink-3: #9c917f;
+  --color-rubric: #e08a6d;
+  --color-rubric-ink: #17150f;
+  --color-focus: #e08a6d;
+  --color-highlight: #2c261c;
+  color-scheme: dark;
+}
+
+:root {
+  color-scheme: light;
+  /* Ukuran teks Arab ayat; diubah lewat pengaturan (1–5). */
+  --arabic-size: 36px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--color-highlight);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Teks Arab: tanpa letter-spacing, line-height lega agar harakat tidak bertabrakan. */
+  [lang='ar'] {
+    font-family: var(--font-arabic);
+    letter-spacing: normal;
+    line-height: 2.1;
+    font-feature-settings: normal;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-property: opacity, background-color, color !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Label kecil UI: uppercase dengan tracking sedikit lebar. */
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@utility text-ayah {
+  font-size: var(--arabic-size);
+}

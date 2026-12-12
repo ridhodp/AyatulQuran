@@ -1,0 +1,5 @@
+/* Font di-self-host lewat Fontsource (font-display: swap sudah bawaan). */
+@import '@fontsource/amiri-quran/arabic.css';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/instrument-sans/index.css';
