@@ -88,6 +88,5 @@ React 19, TypeScript, Vite, React Router, TanStack Query, Zustand, Tailwind CSS 
 
 - [AGENTS.md](AGENTS.md): aturan kode, terutama **aturan teks Al-Qur'an** yang wajib dipatuhi: teks Arab tidak boleh diubah, dipotong, atau ditulis manual.
 - [PRD.md](PRD.md): kebutuhan produk dan rencana pengembangan.
-- [Panduan desain](.claude/skills/ayatulquran-ui/SKILL.md): warna, tipografi, dan checklist agar UI tidak generik.
 
 Sebelum mengirim perubahan, jalankan `pnpm typecheck && pnpm lint && pnpm test`.

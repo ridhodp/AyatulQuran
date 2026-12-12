@@ -13,3 +13,6 @@ test-results
 playwright-report
 
 .vercel
+
+# Konfigurasi lokal AI assistant, tidak ikut repo
+.claude/
