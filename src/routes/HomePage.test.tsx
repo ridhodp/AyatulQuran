@@ -1,49 +1,60 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { mockApi, renderApp } from '@/test/renderApp'
 
-describe('HomePage — cari surah', () => {
+describe('Beranda — pencarian gabungan', () => {
+  let api: ReturnType<typeof mockApi>
   beforeEach(() => {
-    mockApi()
+    api = mockApi()
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('memfilter saat mengetik dan menyimpan kueri di URL', async () => {
+  it('tanpa kueri hanya berisi kolom cari, dan belum mengambil data doa', async () => {
+    renderApp('/')
+    await screen.findByRole('searchbox', { name: 'Cari surah, doa, atau bacaan tahlil' })
+    expect(screen.queryByRole('navigation', { name: 'Menu' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryAllByRole('link')).toHaveLength(0)
+    expect(api.mock.calls.some(([u]) => String(u).includes('/api/doa'))).toBe(false)
+  })
+
+  it('baris di bawah nama aplikasi sama persis dengan menu di header', async () => {
+    renderApp('/')
+    expect(
+      await screen.findByText('Surah · Tahlil · Doa · Jadwal Sholat · Asisten AI'),
+    ).toBeInTheDocument()
+  })
+
+  it('mencari surah, doa, dan bacaan tahlil sekaligus', async () => {
     const user = userEvent.setup()
     const { router } = renderApp('/')
-    const input = await screen.findByRole('searchbox', { name: 'Cari surah' })
+    const input = await screen.findByRole('searchbox', {
+      name: 'Cari surah, doa, atau bacaan tahlil',
+    })
 
-    await user.type(input, 'kahfi')
-    expect(screen.getAllByRole('link', { name: /Al-Kahf/ })).toHaveLength(1)
-    expect(screen.getByText('1 dari 114 surah')).toBeInTheDocument()
-    expect(router.state.location.search).toBe('?q=kahfi')
-  })
-
-  it('Escape menghapus pencarian', async () => {
-    const user = userEvent.setup()
-    renderApp('/?q=yasin')
-    const input = await screen.findByRole('searchbox', { name: 'Cari surah' })
-    expect(input).toHaveValue('yasin')
-
-    await user.type(input, '{Escape}')
-    expect(input).toHaveValue('')
-  })
-
-  it('menampilkan pesan dan tombol hapus saat tidak ada hasil', async () => {
-    const user = userEvent.setup()
-    renderApp('/?q=zzzz')
-    expect(await screen.findByText('Tidak ada surah yang cocok dengan “zzzz”.')).toBeInTheDocument()
-
-    await user.click(screen.getAllByRole('button', { name: 'Hapus pencarian' }).at(-1)!)
-    expect(await screen.findAllByRole('listitem')).toHaveLength(114)
-  })
-
-  it('tombol "/" memfokuskan kolom cari', async () => {
-    const user = userEvent.setup()
-    renderApp('/')
-    const input = await screen.findByRole('searchbox', { name: 'Cari surah' })
-    await user.keyboard('/')
+    await user.type(input, 'ikhlas')
     expect(input).toHaveFocus()
-    expect(input).toHaveValue('')
+    expect(router.state.location.search).toBe('?q=ikhlas')
+    expect(await screen.findByRole('link', { name: /Al-Ikhlas.*Ikhlas/ })).toHaveAttribute(
+      'href',
+      '/surah/112',
+    )
+    expect(screen.getByRole('link', { name: 'Al-Ikhlas' })).toHaveAttribute(
+      'href',
+      '/tahlil#al-ikhlas',
+    )
+
+    await user.clear(input)
+    await user.type(input, 'tidur')
+    expect(await screen.findByRole('link', { name: /Doa Sebelum Tidur 1/ })).toHaveAttribute(
+      'href',
+      '/doa/1',
+    )
+  })
+
+  it('menampilkan pesan saat tidak ada hasil', async () => {
+    renderApp('/?q=zzzz')
+    expect(
+      await screen.findByText('Tidak ada surah, doa, atau bacaan tahlil yang cocok dengan “zzzz”.'),
+    ).toBeInTheDocument()
   })
 })

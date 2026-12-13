@@ -1,11 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useSettings } from '@/stores/settings'
+import { useSettingsDialog } from '@/features/settings/settingsDialogStore'
 import { mockApi, renderApp } from '@/test/renderApp'
 
-describe('Header — menu HP dan tema', () => {
+describe('Header — menu HP dan pengaturan', () => {
   beforeEach(() => {
     mockApi()
+    useSettingsDialog.setState({ isOpen: false })
   })
   afterEach(() => vi.restoreAllMocks())
 
@@ -21,7 +22,14 @@ describe('Header — menu HP dan tema', () => {
     const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
     expect(panel).not.toBeNull()
     const links = within(panel as HTMLElement).getAllByRole('link')
-    expect(links.map((l) => l.textContent)).toEqual(['Surah', 'Asisten AI'])
+    expect(links.map((l) => l.textContent)).toEqual([
+      'Beranda',
+      'Surah',
+      'Tahlil',
+      'Doa',
+      'Jadwal Sholat',
+      'Asisten AI',
+    ])
     expect(links[0]).toHaveAttribute('aria-current', 'page')
     expect(links[0]).toHaveFocus()
 
@@ -43,16 +51,12 @@ describe('Header — menu HP dan tema', () => {
     expect(toggle).toHaveFocus()
   })
 
-  it('tombol tema hanya berganti terang ↔ gelap', async () => {
-    useSettings.setState({ theme: 'light' })
+  it('ikon gerigi di header membuka pop-up Pengaturan', async () => {
     const user = userEvent.setup()
     renderApp('/')
-    // Ada dua tombol tema (header lebar & header HP); jsdom tidak menerapkan media query.
-    const [toDark] = await screen.findAllByRole('button', { name: 'Ganti ke tema gelap' })
-    await user.click(toDark as HTMLElement)
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    const [toLight] = screen.getAllByRole('button', { name: 'Ganti ke tema terang' })
-    await user.click(toLight as HTMLElement)
-    expect(document.documentElement.dataset.theme).toBe('light')
+    await user.click(await screen.findByRole('button', { name: 'Buka pengaturan' }))
+    expect(await screen.findByRole('dialog', { name: 'Pengaturan' })).toBeInTheDocument()
+    // Tombol matahari/bulan sudah dipindah ke Pengaturan.
+    expect(screen.queryByRole('button', { name: /tema/ })).not.toBeInTheDocument()
   })
 })

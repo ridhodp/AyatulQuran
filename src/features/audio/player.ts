@@ -1,7 +1,7 @@
-import type { QariKey, SurahDetail } from '@/api/schemas'
+import type { SurahDetail } from '@/api/schemas'
 import { useSettings } from '@/stores/settings'
 import { INITIAL_AUDIO_STATE, useAudio, type Track } from './audioStore'
-import { qariName } from './qaris'
+import { ayahAudioUrl, qariName, type QariId } from './qaris'
 
 /**
  * Mesin pemutar murottal. Hanya ada SATU elemen audio untuk diputar (AGENTS.md);
@@ -16,7 +16,8 @@ let preloader: HTMLAudioElement | null = null
 const set = (patch: Partial<typeof INITIAL_AUDIO_STATE>) => useAudio.setState(patch)
 const state = () => useAudio.getState()
 
-const urlFor = (t: Track) => t.audio[useSettings.getState().qari] ?? Object.values(t.audio)[0] ?? ''
+const urlFor = (t: Track) =>
+  ayahAudioUrl(useSettings.getState().qari, state().surah ?? 1, t.ayat, t.audio)
 
 function audio(): HTMLAudioElement {
   if (el) return el
@@ -118,7 +119,7 @@ export function stop() {
 }
 
 /** Ganti imam; jika sedang memutar, ayat yang sama diputar ulang dengan suara imam baru. */
-export function changeQari(qari: QariKey) {
+export function changeQari(qari: QariId) {
   useSettings.getState().update({ qari })
   const s = state()
   if (s.status !== 'idle') load(s.index)

@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useSettingsDialog } from '@/features/settings/settingsDialogStore'
 import { DEFAULT_SETTINGS, useSettings } from '@/stores/settings'
 import { mockApi, renderApp } from '@/test/renderApp'
 import { stop } from './player'
@@ -14,10 +15,11 @@ const activeAyat = () =>
     .filter((a) => a.getAttribute('aria-current') === 'true')
     .map((a) => a.id)
 
-describe('Murottal imam Masjidil Haram', () => {
+describe('Murottal', () => {
   beforeEach(() => {
     mockApi()
     useSettings.setState(DEFAULT_SETTINGS)
+    useSettingsDialog.setState({ isOpen: false })
     vi.mocked(HTMLMediaElement.prototype.play).mockClear()
   })
   afterEach(() => {
@@ -30,7 +32,7 @@ describe('Murottal imam Masjidil Haram', () => {
     await screen.findByRole('heading', { level: 1, name: 'Al-Ikhlas' })
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
     expect(screen.queryByRole('region', { name: 'Pemutar murottal' })).not.toBeInTheDocument()
-    expect(screen.getByText('Imam Masjidil Haram: Abdurrahman As-Sudais')).toBeInTheDocument()
+    expect(screen.getByText(/Qari: Abdurrahman As-Sudais/)).toBeInTheDocument()
   })
 
   it('memutar surah dengan suara As-Sudais, menyorot ayat, lalu lanjut ke ayat berikutnya', async () => {
@@ -68,22 +70,39 @@ describe('Murottal imam Masjidil Haram', () => {
     ).toBeInTheDocument()
   })
 
-  it('mengganti imam memutar ulang ayat yang sama dan menyimpan pilihan', async () => {
+  it('mengganti qari di Pengaturan memutar ulang ayat yang sama dan menyimpan pilihan', async () => {
     const user = userEvent.setup()
     renderApp('/surah/112')
     await user.click(await screen.findByRole('button', { name: 'Putar murottal mulai ayat 2' }))
+    await screen.findByRole('region', { name: 'Pemutar murottal' })
 
-    const bar = await screen.findByRole('region', { name: 'Pemutar murottal' })
-    const select = within(bar).getByRole('combobox', { name: 'Pilih imam' })
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Abdurrahman As-Sudais', 'Abdullah Al-Juhany', 'Yasser Al-Dosari'])
+    await user.click(screen.getByRole('button', { name: 'Ganti qari di Pengaturan' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Pengaturan' })
+    const select = within(dialog).getByRole('combobox', { name: 'Qari' })
+    expect(within(select).getAllByRole('option')).toHaveLength(11)
 
     await user.selectOptions(select, 'Abdullah Al-Juhany')
     expect(playingElement().src).toMatch(/Abdullah-Al-Juhany\/112002\.mp3$/)
     expect(useSettings.getState().qari).toBe('01')
+  })
+
+  it('qari dari EveryAyah memutar URL EveryAyah untuk ayat yang sama', async () => {
+    useSettings.setState({ qari: 'shuraim' })
+    const user = userEvent.setup()
+    renderApp('/surah/112')
+    expect(await screen.findByText(/Qari: Saud Asy-Syuraim/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Putar murottal mulai ayat 2' }))
+    expect(playingElement().src).toBe(
+      'https://everyayah.com/data/Saood_ash-Shuraym_128kbps/112002.mp3',
+    )
+  })
+
+  it('tombol di bawah tombol putar membuka pop-up Pengaturan tanpa pindah halaman', async () => {
+    const user = userEvent.setup()
+    const { router } = renderApp('/surah/112')
+    await user.click(await screen.findByRole('button', { name: 'Ganti qari di Pengaturan' }))
+    expect(await screen.findByRole('dialog', { name: 'Pengaturan' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/surah/112')
   })
 
   it('menutup pemutar menghentikan audio dan menghapus sorotan', async () => {

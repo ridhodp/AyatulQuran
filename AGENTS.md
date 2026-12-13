@@ -7,25 +7,27 @@ Baca file ini sebelum menulis kode. Untuk kebutuhan produk, lihat [PRD.md](PRD.m
 
 ## Tentang Proyek
 
-Web app untuk membaca Al-Qur'an: daftar surah, baca ayat (Arab + Latin + terjemahan Indonesia), audio murottal, tafsir, chatbot, dan terakhir dibaca. Tidak ada fitur bookmark/penanda dan tidak ada halaman pengaturan (dihapus atas permintaan pemilik). Tanpa login, dan semua data pengguna disimpan di perangkat.
+Web app untuk membaca Al-Qur'an: beranda dengan pencarian gabungan, daftar surah, baca ayat (Arab + Latin + terjemahan Indonesia), audio murottal, tafsir, tahlil, doa & dzikir, jadwal sholat, chatbot, dan terakhir dibaca. Tidak ada fitur bookmark/penanda (dihapus atas permintaan pemilik). Pengaturan adalah **pop-up** (`features/settings/SettingsDialog.tsx`, `<dialog>` modal) yang dibuka lewat ikon gerigi di header atau tautan "Ganti qari" di header surah; ditutup dengan X, Esc, atau klik di luar kotak. Tidak ada rute `/pengaturan`. Isinya: tema, ukuran teks Arab, transliterasi, terjemahan, dan qari; tema dan imam hanya diatur di sana, tidak di header atau pemutar.
+
+Rute: `/` beranda (hanya kolom cari gabungan: surah, doa, tahlil), `/surah`, `/surah/:nomor`, `/tahlil`, `/doa`, `/doa/:id`, `/jadwal-sholat`, `/tanya`. Tanpa login, dan semua data pengguna disimpan di perangkat.
 
 **Prinsip utama:** teks Al-Qur'an adalah konten utama. Semua keputusan UI dan teknis harus mendukung kenyamanan membaca dan ketepatan teks.
 
 ## Stack
 
-| Kebutuhan | Pilihan |
-|---|---|
-| Build | Vite |
-| UI | React 19 + TypeScript (`strict: true`) |
-| Routing | React Router |
-| Data server | TanStack Query |
-| State lokal | Zustand + middleware `persist` |
-| Styling | Tailwind CSS v4 (palet default dimatikan, hanya pakai token proyek) |
-| Validasi | zod |
-| Ikon | lucide-react (stroke 1.5, dipakai seperlunya) |
-| Test | Vitest + @testing-library/react, Playwright (E2E) |
-| Lint/format | ESLint (flat config) + Prettier |
-| Package manager | pnpm |
+| Kebutuhan       | Pilihan                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| Build           | Vite                                                                |
+| UI              | React 19 + TypeScript (`strict: true`)                              |
+| Routing         | React Router                                                        |
+| Data server     | TanStack Query                                                      |
+| State lokal     | Zustand + middleware `persist`                                      |
+| Styling         | Tailwind CSS v4 (palet default dimatikan, hanya pakai token proyek) |
+| Validasi        | zod                                                                 |
+| Ikon            | lucide-react (stroke 1.5, dipakai seperlunya)                       |
+| Test            | Vitest + @testing-library/react, Playwright (E2E)                   |
+| Lint/format     | ESLint (flat config) + Prettier                                     |
+| Package manager | pnpm                                                                |
 
 Jangan menambah dependency baru tanpa alasan yang jelas. Jangan pakai component library siap pakai (MUI, Chakra, Ant, shadcn preset apa adanya). Komponen dibangun sendiri supaya desainnya punya identitas.
 
@@ -58,13 +60,19 @@ src/
     client.ts       # fetch wrapper (base URL, timeout, error)
     schemas.ts      # skema zod untuk respons API
     surah.ts        # getSurahList(), getSurah(n), getTafsir(n)
+    doa.ts          # getDoaList() — https://equran.id/api/doa (bungkus { status, data })
+    prayer.ts       # provinsi, kab/kota, jadwal sholat bulanan (data Kemenag via EQuran.id)
     queries.ts      # query key + hook TanStack Query (useSurahList, useSurah, ...)
   features/
     surah-list/     # daftar + pencarian surah
     reader/         # halaman baca, komponen ayat, navigasi
     audio/          # player global, antrean, hook useAudio
+    settings/       # pop-up Pengaturan + store buka/tutup
+    doa/            # daftar, cari, dan halaman doa
+    tahlil/         # susunan tahlil (tahlilSteps.ts) + halaman
+    prayer/         # jadwal sholat
   components/       # komponen UI generik (Button, Sheet, IconButton, ...)
-  stores/           # zustand store: settings, lastRead, chat
+  stores/           # zustand store: settings, lastRead, chat, prayerLocation
   hooks/            # hook lintas fitur
   lib/              # util murni (normalizeSearch, formatAyahRef, ...)
   styles/
@@ -101,10 +109,10 @@ Aturan: satu fitur = satu folder di `features/`. Komponen hanya dipindah ke `com
 - Hook: `useXxx.ts`. Util: `camelCase.ts`.
 - Jangan pakai `any`. Tipe data API diturunkan dari zod: `type Surah = z.infer<typeof SurahSchema>`.
 - Komponen tidak boleh memanggil `fetch` langsung. Selalu lewat hook TanStack Query yang memanggil fungsi di `src/api/`.
-- Query key terpusat: `['surah', 'list']`, `['surah', nomor]`, `['tafsir', nomor]`.
+- Query key terpusat: `['surah', 'list']`, `['surah', nomor]`, `['tafsir', nomor]`, `['doa', 'list']`, `['shalat', ...]`.
 - Data surah praktis tidak berubah, jadi pakai `staleTime: Infinity` untuk daftar dan detail surah.
 - Nama variabel/fungsi dalam bahasa Inggris. Teks UI dalam Bahasa Indonesia, dikumpulkan di `src/lib/copy.ts`.
-- Jangan tulis komentar yang hanya mengulang isi kode. Komentar dipakai untuk menjelaskan *kenapa*.
+- Jangan tulis komentar yang hanya mengulang isi kode. Komentar dipakai untuk menjelaskan _kenapa_.
 
 ## Aturan Khusus Teks Al-Qur'an (WAJIB)
 
@@ -115,12 +123,14 @@ Aturan: satu fitur = satu folder di `features/`. Komponen hanya dipindah ke `com
 5. Jangan menulis atau menyalin ayat dari ingatan untuk data tampil. Data ayat **hanya** dari API/sumber resmi. Untuk test, pakai fixture dari respons API asli yang disimpan di `src/test/fixtures/`.
 6. Referensi ayat ditulis dengan format `QS. Al-Baqarah [2]: 255`.
 7. Basmalah ditampilkan sebagai elemen tersendiri di awal surah, kecuali untuk surah 1 (sudah jadi ayat 1) dan surah 9 (tidak ada basmalah).
+8. **Tahlil** tidak tersedia di API mana pun. `features/tahlil/tahlilSteps.ts` hanya berisi urutan dan rujukan (surah:ayat atau id doa); teksnya selalu diambil dari API. Bacaan yang tidak ada di API (mis. lafaz shalawat, doa tahlil penutup) tidak dimasukkan sampai ada sumber data.
 
 ## Chatbot (`/tanya`) — WAJIB
 
 - Kunci API hanya di server (`GEMINI_API_KEY` di `.env.local` / Vercel). **Jangan pernah** beri prefiks `VITE_` dan jangan impor apa pun dari `server/` ke `src/`. Setelah build, pastikan `@google/genai` tidak ada di `dist/assets`.
 - Import relatif di `server/` dan `api/` wajib berakhiran `.js`, karena Vercel menjalankannya sebagai ESM Node tanpa bundling.
-- Model hanya boleh menjawab dari hasil alat. Jangan menambah alat yang memberi model akses ke internet bebas.
+- Cakupan: semua topik agama Islam (keputusan pemilik). **Isi Al-Qur'an** hanya boleh dari hasil alat dengan rujukan `[QS s:a]`; topik Islam lain (ibadah, sejarah, akhlak) boleh dari pengetahuan umum model, tanpa mengarang nomor/kutipan hadits. Jangan menambah alat yang memberi model akses ke internet bebas.
+- Pertanyaan di luar Islam, kasar, menghina, atau iseng ditolak. Tiga lapis: `server/chat/moderation.ts` (kata kasar, ditolak sebelum memanggil model, kode `inappropriate`), aturan di `systemPrompt.ts`, dan `SAFETY_SETTINGS` Gemini. Jangan memasukkan kata yang bisa jadi pertanyaan sah (anjing, babi, zina) ke daftar kata kasar.
 - **Teks Arab tidak pernah dikirim ke model dan tidak boleh ditampilkan dari jawaban model.** Teks ayat di bawah jawaban selalu diambil dari API kita (`CitedAyahList`).
 - Rujukan hanya menjadi tautan jika lolos `verifyCitations`. Jangan melonggarkan aturan ini.
 - Jawaban model dirender sebagai teks biasa (`AnswerText`); jangan pakai `dangerouslySetInnerHTML`.
@@ -130,13 +140,13 @@ Aturan: satu fitur = satu folder di `features/`. Komponen hanya dipindah ke `com
 ## State & Persistensi
 
 - `stores/settings.ts`: `arabicSize (1–5)`, `showLatin`, `showTranslation`, `theme ('light'|'dark'; awalnya mengikuti perangkat)`, `qari`, `autoScroll`.
-- `stores/lastRead.ts`: diperbarui dengan IntersectionObserver (ayat paling atas yang terlihat), di-*debounce* ±800ms.
+- `stores/lastRead.ts`: diperbarui dengan IntersectionObserver (ayat paling atas yang terlihat), di-_debounce_ ±800ms.
 - Kunci localStorage diberi prefiks `aq:` dan punya `version` untuk migrasi.
 
 ## Audio
 
-- Hanya ada **satu** `HTMLAudioElement` untuk pemutaran (plus satu elemen tersembunyi untuk *preload* ayat berikutnya), dikelola di `features/audio/player.ts`. Jangan membuat `<audio>` per ayat.
-- Qari dibatasi ke imam Masjidil Haram di `features/audio/qaris.ts` (bawaan `03` As-Sudais). Menambah qari lain = ubah daftar itu dan migrasi `stores/settings.ts`.
+- Hanya ada **satu** `HTMLAudioElement` untuk pemutaran (plus satu elemen tersembunyi untuk _preload_ ayat berikutnya), dikelola di `features/audio/player.ts`. Jangan membuat `<audio>` per ayat.
+- Daftar qari ada di `features/audio/qaris.ts` (11 qari, bawaan `03` As-Sudais). Sumber audio per ayat: EQuran.id (kunci `01`..`06`, URL dari respons API) atau EveryAyah.com (`https://everyayah.com/data/<folder>/<SSSAAA>.mp3`). Qari **hanya** dipilih di Pengaturan dan berlaku untuk semua surah; header surah menampilkan nama qari + tautan ke Pengaturan. Mengubah id qari = migrasi `stores/settings.ts`.
 - `play()` dipanggil sinkron di dalam handler klik (syarat iOS); jangan menaruh `await` sebelum `play()`.
 - Playback hanya dimulai dari interaksi pengguna. Tangani promise `play()` yang ditolak.
 - Saat ayat berganti: sorot ayat aktif, lalu scroll ke ayat itu jika `autoScroll` aktif dan pengguna tidak sedang scroll manual.

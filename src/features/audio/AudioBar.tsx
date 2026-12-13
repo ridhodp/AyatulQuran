@@ -1,12 +1,8 @@
 import { Pause, Play, SkipBack, SkipForward, X } from 'lucide-react'
-import { useId } from 'react'
 import { Link } from 'react-router'
-import type { QariKey } from '@/api/schemas'
 import { copy } from '@/lib/copy'
-import { useSettings } from '@/stores/settings'
 import { useAudio } from './audioStore'
-import { changeQari, next, prev, stop, togglePlay } from './player'
-import { MECCA_IMAMS } from './qaris'
+import { next, prev, stop, togglePlay } from './player'
 
 const iconBtn =
   'inline-flex size-10 shrink-0 items-center justify-center rounded-sm text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink disabled:opacity-40'
@@ -17,8 +13,6 @@ const iconBtn =
  */
 export function AudioBar() {
   const { surah, surahName, tracks, index, status, progress } = useAudio()
-  const qari = useSettings((s) => s.qari)
-  const selectId = useId()
   const ayat = tracks[index]?.ayat
   if (surah === null || ayat === undefined) return null
 
@@ -94,22 +88,6 @@ export function AudioBar() {
             {statusText ?? copy.audio.nowPlaying}
           </p>
         </div>
-
-        <label htmlFor={selectId} className="sr-only">
-          {copy.audio.chooseQari}
-        </label>
-        <select
-          id={selectId}
-          value={qari}
-          onChange={(e) => changeQari(e.target.value as QariKey)}
-          className="h-8 max-w-[9.5rem] shrink truncate rounded-sm border border-rule bg-paper px-1.5 font-sans text-[13px] text-ink-2 max-sm:max-w-[6.5rem]"
-        >
-          {MECCA_IMAMS.map((q) => (
-            <option key={q.key} value={q.key}>
-              {q.name}
-            </option>
-          ))}
-        </select>
 
         <button type="button" onClick={stop} aria-label={copy.audio.close} className={iconBtn}>
           <X size={18} strokeWidth={1.5} aria-hidden="true" />

@@ -61,6 +61,47 @@ export const TafsirDetailSchema = SurahSummarySchema.extend({
 })
 export type TafsirDetail = z.infer<typeof TafsirDetailSchema>
 
+/** Doa & dzikir dari https://equran.id/api/doa. Sumber riwayat ada di dalam `tentang`. */
+export const DoaSchema = z.object({
+  id: z.number().int().positive(),
+  grup: z.string(),
+  nama: z.string(),
+  ar: z.string(),
+  tr: z.string(),
+  idn: z.string(),
+  tentang: z.string(),
+  tag: z.array(z.string()),
+})
+export type Doa = z.infer<typeof DoaSchema>
+
+/** Jam "HH:mm" waktu setempat kota yang dipilih (data Bimas Islam Kemenag). */
+const ClockSchema = z.string().regex(/^\d{2}:\d{2}$/)
+
+export const PrayerDaySchema = z.object({
+  tanggal: z.number().int(),
+  tanggal_lengkap: z.string(),
+  hari: z.string(),
+  imsak: ClockSchema,
+  subuh: ClockSchema,
+  terbit: ClockSchema,
+  dhuha: ClockSchema,
+  dzuhur: ClockSchema,
+  ashar: ClockSchema,
+  maghrib: ClockSchema,
+  isya: ClockSchema,
+})
+export type PrayerDay = z.infer<typeof PrayerDaySchema>
+
+export const PrayerMonthSchema = z.object({
+  provinsi: z.string(),
+  kabkota: z.string(),
+  bulan: z.number().int(),
+  tahun: z.number().int(),
+  bulan_nama: z.string(),
+  jadwal: z.array(PrayerDaySchema),
+})
+export type PrayerMonth = z.infer<typeof PrayerMonthSchema>
+
 /** Bungkus standar respons: { code, message, data }. */
 export const envelope = <T extends z.ZodType>(data: T) =>
   z.object({ code: z.number(), message: z.string(), data })

@@ -17,3 +17,7 @@ export const parseSurahNumber = (raw: string | undefined): number | null => {
   const n = Number(raw)
   return n >= 1 && n <= 114 ? n : null
 }
+
+/** Rentang ayat: "QS. Al-Baqarah [2]: 1–5"; satu ayat sama dengan formatAyahRef. */
+export const formatAyahRange = (namaLatin: string, surah: number, from: number, to: number) =>
+  from === to ? formatAyahRef(namaLatin, surah, from) : `QS. ${namaLatin} [${surah}]: ${from}–${to}`

@@ -56,11 +56,11 @@ Prioritas: **P0** = wajib ada di MVP · **P1** = setelah MVP · **P2** = nanti
 | F-02 | Cari Surah | Filter daftar berdasarkan nama Latin, arti, atau nomor. Toleran ejaan (mis. "yasin" cocok dengan "Ya-Sin") |
 | F-03 | Halaman Baca Surah | Teks Arab, transliterasi Latin, terjemahan Indonesia per ayat. Basmalah tampil terpisah (kecuali Al-Fatihah & At-Taubah) |
 | F-04 | Navigasi Surah | Surah sebelumnya/berikutnya, lompat ke ayat tertentu (`/surah/2#255` atau input nomor ayat) |
-| F-05 | Audio Murottal | Putar per ayat dan putar beruntun satu surah, hanya setelah pengguna menekan tombol putar. Qari: imam Masjidil Haram (As-Sudais sebagai bawaan, Al-Juhany, Yasser Al-Dosari). Ayat yang sedang diputar disorot dan otomatis di-scroll |
+| F-05 | Audio Murottal | Putar per ayat dan putar beruntun satu surah, hanya setelah pengguna menekan tombol putar. Qari dipilih di Pengaturan untuk semua surah: 11 qari (As-Sudais bawaan, Asy-Syuraim, Al-Juhany, Yasser Al-Dosari, Abdul Basit, Al-Husary, Al-Minshawi Mujawwad, Al-Hudzaifi, Aziz Alili, Mishari Alafasy, Saad Al-Ghamidi); audio dari EQuran.id dan EveryAyah.com |
 | F-06 | Terakhir Dibaca | Simpan otomatis surah + ayat terakhir yang terlihat. Tampil sebagai kartu "Lanjutkan" di beranda |
 | F-08 | Tema | Tombol terang/gelap di header (kunjungan pertama mengikuti tema perangkat). Tidak ada halaman pengaturan |
 | F-09 | Responsif | Nyaman di 360px sampai ≥ 1440px |
-| F-15 | Tanya Al-Qur'an (chatbot) | Tanya-jawab di `/tanya`, dan tombol "Tanya tentang ayat ini" di setiap ayat. Jawaban **hanya** dari terjemahan & tafsir Kemenag yang dibaca model lewat alat (`cari_ayat`, `baca_ayat`), selalu dengan rujukan `[QS 2:255]`. Rujukan yang tidak pernah dibaca model tidak dijadikan tautan. Teks ayat di bawah jawaban diambil dari API, bukan dari model. Tidak memberi fatwa. Lihat §7.3 |
+| F-15 | Asisten AI (chatbot) | Tanya-jawab seputar agama Islam di `/tanya`, dan tombol "Tanya tentang ayat ini" di setiap ayat. Isi ayat **hanya** dari terjemahan & tafsir Kemenag yang dibaca model lewat alat (`cari_ayat`, `baca_ayat`), selalu dengan rujukan `[QS 2:255]`; topik Islam lain boleh dari pengetahuan umum model tanpa mengarang sumber. Pertanyaan di luar Islam, kasar, atau iseng ditolak. Rujukan yang tidak pernah dibaca model tidak dijadikan tautan. Teks ayat di bawah jawaban diambil dari API, bukan dari model. Tidak memberi fatwa. Lihat §7.3 |
 
 ### P1
 | ID | Fitur | Deskripsi |

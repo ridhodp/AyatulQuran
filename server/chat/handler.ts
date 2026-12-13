@@ -8,13 +8,15 @@ import { extractRefKeys, verifyCitations } from './citations.js'
 import { ProviderError, type ChatProvider } from './provider.js'
 import { getSurahInfo } from './quranIndex.js'
 import type { RateLimiter } from './rateLimit.js'
-import { contextNote } from './systemPrompt.js'
+import { containsProfanity } from './moderation.js'
+import { contextNote, IMPROPER_REPLY } from './systemPrompt.js'
 
 const STATUS: Record<ChatErrorCode, number> = {
   bad_request: 400,
   rate_limited: 429,
   quota_exhausted: 503,
   blocked: 422,
+  inappropriate: 422,
   unavailable: 502,
   not_configured: 500,
 }
@@ -25,8 +27,8 @@ const MESSAGES: Record<ChatErrorCode, string> = {
     'Terlalu banyak pertanyaan dalam waktu singkat. Tunggu beberapa menit, lalu coba lagi.',
   quota_exhausted:
     'Kuota harian chatbot sudah habis. Silakan coba lagi besok (kuota direset sekitar pukul 15.00 WIB).',
-  blocked:
-    'Pertanyaan ini tidak dapat dijawab. Coba ubah kalimatnya, atau tanyakan tentang ayat tertentu.',
+  blocked: 'Pertanyaan ini tidak dapat dijawab. Coba ubah kalimatnya dengan bahasa yang santun.',
+  inappropriate: IMPROPER_REPLY,
   unavailable: 'Chatbot sedang tidak tersedia. Coba lagi sebentar lagi.',
   not_configured: 'Chatbot belum dikonfigurasi di server.',
 }
@@ -59,6 +61,8 @@ export function createChatHandler(deps: {
     if (!deps.rateLimiter.take(clientIp(req))) return fail('rate_limited')
 
     const { turns, context } = parsed.data
+    // Ditolak sebelum memanggil model: hemat kuota, dan jawabannya pasti santun.
+    if (containsProfanity(turns.at(-1)?.text ?? '')) return fail('inappropriate')
     // Rujukan di jawaban sebelumnya sudah diverifikasi saat itu; boleh dirujuk lagi.
     const known = new Set(
       turns.filter((t) => t.role === 'model').flatMap((t) => extractRefKeys(t.text)),

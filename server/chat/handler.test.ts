@@ -68,6 +68,21 @@ describe('POST /api/chat', () => {
     expect((await res.json()).error).toBe('bad_request')
   })
 
+  it('menolak kata kasar tanpa memanggil model', async () => {
+    const provider = fakeProvider('tidak boleh terpanggil')
+    const res = await makeHandler(provider)(post(ask('dasar goblok, jawab!')))
+    expect(res.status).toBe(422)
+    expect(await res.json()).toMatchObject({ error: 'inappropriate' })
+    expect(provider.answer).not.toHaveBeenCalled()
+  })
+
+  it('pertanyaan sah tentang topik sensitif tetap diteruskan ke model', async () => {
+    const provider = fakeProvider('Penjelasan.')
+    const res = await makeHandler(provider)(post(ask('Apa hukum memelihara anjing?')))
+    expect(res.status).toBe(200)
+    expect(provider.answer).toHaveBeenCalled()
+  })
+
   it('405 untuk selain POST', async () => {
     const res = await makeHandler(fakeProvider('x'))(new Request('http://localhost/api/chat'))
     expect(res.status).toBe(405)

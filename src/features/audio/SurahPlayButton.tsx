@@ -1,6 +1,7 @@
 import { Pause, Play } from 'lucide-react'
 import type { SurahDetail } from '@/api/schemas'
 import { copy } from '@/lib/copy'
+import { useSettingsDialog } from '@/features/settings/settingsDialogStore'
 import { useSettings } from '@/stores/settings'
 import { useAudio } from './audioStore'
 import { playFrom, togglePlay } from './player'
@@ -11,6 +12,7 @@ export function SurahPlayButton({ surah }: { surah: SurahDetail }) {
   const isThisSurah = useAudio((s) => s.surah === surah.nomor && s.status !== 'idle')
   const isPlaying = useAudio((s) => s.status === 'playing' || s.status === 'loading')
   const qari = useSettings((s) => s.qari)
+  const openSettings = useSettingsDialog((d) => d.open)
   const playing = isThisSurah && isPlaying
 
   return (
@@ -28,7 +30,18 @@ export function SurahPlayButton({ surah }: { surah: SurahDetail }) {
         )}
         {playing ? copy.audio.pause : isThisSurah ? copy.audio.resume : copy.audio.playSurah}
       </button>
-      <span className="font-sans text-[12px] text-ink-3">{copy.audio.byQari(qariName(qari))}</span>
+      {/* Qari hanya diatur di Pengaturan dan berlaku untuk semua surah. */}
+      <span className="font-sans text-[12px] text-ink-3">
+        {copy.audio.byQari(qariName(qari))} ·{' '}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={openSettings}
+          className="underline decoration-rule underline-offset-2 hover:text-rubric"
+        >
+          {copy.audio.changeQari}
+        </button>
+      </span>
     </div>
   )
 }

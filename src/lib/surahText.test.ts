@@ -1,4 +1,5 @@
 import {
+  formatAyahRange,
   formatAyahRef,
   parseSurahNumber,
   revelationLabel,
@@ -32,5 +33,10 @@ describe('surahText', () => {
     [undefined, null],
   ])('parseSurahNumber(%s) → %s', (raw, expected) => {
     expect(parseSurahNumber(raw)).toBe(expected)
+  })
+
+  it('formatAyahRange menulis rentang dengan tanda pisah', () => {
+    expect(formatAyahRange('Al-Baqarah', 2, 1, 5)).toBe('QS. Al-Baqarah [2]: 1–5')
+    expect(formatAyahRange('Al-Baqarah', 2, 255, 255)).toBe('QS. Al-Baqarah [2]: 255')
   })
 })

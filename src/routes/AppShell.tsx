@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Settings } from 'lucide-react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { IconButton } from '@/components/Button'
 import { Ornament } from '@/components/Ornament'
-import { ThemeToggle } from '@/components/ThemeToggle'
 import { useAudio } from '@/features/audio/audioStore'
+import { useSettingsDialog } from '@/features/settings/settingsDialogStore'
 import { useApplySettings } from '@/hooks/useApplySettings'
 import { copy } from '@/lib/copy'
 import { MobileNav } from './MobileNav'
+import { NAV_ITEMS } from './navItems'
 
 /** Header polos; garis bawah baru muncul setelah halaman discroll. */
 function useScrolled(threshold = 4) {
@@ -27,6 +30,11 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   }`
 
 // Pemutar dimuat hanya ketika ada yang diputar, agar tidak menambah JS awal.
+// Pop-up Pengaturan memuat mesin audio (ganti qari), jadi ikut dimuat saat dibuka saja.
+const SettingsDialog = lazy(() =>
+  import('@/features/settings/SettingsDialog').then((m) => ({ default: m.SettingsDialog })),
+)
+
 const AudioBar = lazy(() =>
   import('@/features/audio/AudioBar').then((m) => ({ default: m.AudioBar })),
 )
@@ -35,6 +43,8 @@ export function AppShell() {
   useApplySettings()
   const scrolled = useScrolled()
   const audioActive = useAudio((s) => s.status !== 'idle')
+  const settingsOpen = useSettingsDialog((d) => d.isOpen)
+  const openSettings = useSettingsDialog((d) => d.open)
 
   // Ruang untuk pemutar melayang, dipakai elemen yang menempel di bawah (mis. kolom chat).
   useEffect(() => {
@@ -56,30 +66,41 @@ export function AppShell() {
         }`}
       >
         <div className="relative mx-auto flex h-14 max-w-[1120px] items-center justify-between gap-4 px-5">
-          <Link
-            to="/"
-            className="flex items-center gap-2 font-serif text-[20px] font-medium tracking-[-0.01em] text-ink"
-          >
-            <Ornament size={18} className="text-rubric" />
-            <span>{copy.appName}</span>
-          </Link>
-
-          {/* Layar sempit: tema + tombol menu. Tautan pindah ke MobileNav. */}
-          <div className="flex items-center gap-1 sm:hidden">
-            <ThemeToggle />
-            <MobileNav />
+          <div className="flex items-center gap-1">
+            {/* Layar < 1024px: tautan pindah ke menu di kiri. -ml-2 menyejajarkan ikon dengan tepi konten. */}
+            <div className="-ml-2 lg:hidden">
+              <MobileNav />
+            </div>
+            <Link
+              to="/"
+              className="flex items-center gap-2 font-serif text-[20px] font-medium tracking-[-0.01em] text-ink"
+            >
+              <Ornament size={18} className="text-rubric" />
+              <span>{copy.appName}</span>
+            </Link>
           </div>
 
-          <nav aria-label={copy.nav.main} className="flex items-center gap-1 max-sm:hidden">
-            <NavLink to="/" end className={navLinkClass}>
-              {copy.nav.surah}
-            </NavLink>
-            <NavLink to="/tanya" className={navLinkClass}>
-              {copy.chat.nav}
-            </NavLink>
-            <span className="mx-1 h-5 w-px bg-rule" aria-hidden="true" />
-            <ThemeToggle />
+          {/* Tautan diposisikan absolut agar tepat di tengah header, tidak bergeser oleh lebar logo. */}
+          <nav
+            aria-label={copy.nav.main}
+            className="absolute left-1/2 flex -translate-x-1/2 items-center gap-1 max-lg:hidden"
+          >
+            {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
+
+          <IconButton
+            aria-label={copy.settings.open}
+            aria-haspopup="dialog"
+            title={copy.settings.nav}
+            onClick={openSettings}
+            className="-mr-2"
+          >
+            <Settings size={18} strokeWidth={1.5} aria-hidden="true" />
+          </IconButton>
         </div>
       </header>
 
@@ -90,6 +111,12 @@ export function AppShell() {
       {audioActive && (
         <Suspense fallback={null}>
           <AudioBar />
+        </Suspense>
+      )}
+
+      {settingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsDialog />
         </Suspense>
       )}
 

@@ -20,7 +20,7 @@ describe('settings store', () => {
     useSettings.getState().update({ theme: 'dark' })
     const raw = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}')
     expect(raw.state.theme).toBe('dark')
-    expect(raw.version).toBe(3)
+    expect(raw.version).toBe(4)
     expect(raw.state).not.toHaveProperty('update')
   })
 })
@@ -45,5 +45,15 @@ describe('migrateSettings v2 → v3', () => {
 
   it('tema terang/gelap yang sudah dipilih tidak diubah', () => {
     expect(migrateSettings({ ...DEFAULT_SETTINGS, theme: 'dark' }, 2).theme).toBe('dark')
+  })
+})
+
+describe('migrateSettings v3 → v4', () => {
+  it('qari baru dari EveryAyah dipertahankan', () => {
+    expect(migrateSettings({ ...DEFAULT_SETTINGS, qari: 'husary' }, 3).qari).toBe('husary')
+  })
+
+  it('id qari yang tidak dikenal kembali ke As-Sudais', () => {
+    expect(migrateSettings({ ...DEFAULT_SETTINGS, qari: '02' }, 3).qari).toBe('03')
   })
 })

@@ -27,10 +27,7 @@ describe('ChatPage', () => {
     const user = userEvent.setup()
     renderApp('/tanya')
 
-    await user.type(
-      screen.getByLabelText("Pertanyaan tentang Al-Qur'an"),
-      'Apa isi Al-Ikhlas?{Enter}',
-    )
+    await user.type(screen.getByLabelText('Pertanyaan seputar Islam'), 'Apa isi Al-Ikhlas?{Enter}')
 
     expect(await screen.findByText(/menegaskan keesaan Allah/)).toBeInTheDocument()
     expect(requests[0]).toEqual({ turns: [{ role: 'user', text: 'Apa isi Al-Ikhlas?' }] })
@@ -55,13 +52,10 @@ describe('ChatPage', () => {
     renderApp('/tanya?surah=112&ayat=1')
 
     expect(await screen.findByRole('link', { name: /Al-Ikhlas \[112\]: 1/ })).toBeInTheDocument()
-    await user.type(
-      screen.getByLabelText("Pertanyaan tentang Al-Qur'an"),
-      'Apa makna ayat ini?{Enter}',
-    )
+    await user.type(screen.getByLabelText('Pertanyaan seputar Islam'), 'Apa makna ayat ini?{Enter}')
     await screen.findByText(/menegaskan keesaan Allah/)
 
-    await user.type(screen.getByLabelText("Pertanyaan tentang Al-Qur'an"), 'Lanjutkan{Enter}')
+    await user.type(screen.getByLabelText('Pertanyaan seputar Islam'), 'Lanjutkan{Enter}')
     await screen.findAllByText(/menegaskan keesaan Allah/)
 
     expect(requests[1]).toEqual({
@@ -89,7 +83,7 @@ describe('ChatPage', () => {
     renderApp('/tanya')
 
     await user.type(
-      await screen.findByLabelText("Pertanyaan tentang Al-Qur'an"),
+      await screen.findByLabelText('Pertanyaan seputar Islam'),
       'Apa isi Ayat Kursi?{Enter}',
     )
     expect(await screen.findByRole('alert')).toHaveTextContent('Kuota harian chatbot sudah habis.')
@@ -154,12 +148,12 @@ describe('ChatPage', () => {
     })
     const user = userEvent.setup()
     const { router } = renderApp('/tanya')
-    await screen.findByLabelText("Pertanyaan tentang Al-Qur'an")
+    await screen.findByLabelText('Pertanyaan seputar Islam')
     // Tunggu daftar surah dimuat agar nama surah bisa dikenali.
     await vi.waitFor(() => expect(router.state.navigation.state).toBe('idle'))
 
     await user.type(
-      screen.getByLabelText("Pertanyaan tentang Al-Qur'an"),
+      screen.getByLabelText('Pertanyaan seputar Islam'),
       'buka surah al-ikhlas ayat 1{Enter}',
     )
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/surah/112'))

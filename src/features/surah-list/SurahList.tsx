@@ -7,9 +7,9 @@ import { revelationLabel } from '@/lib/surahText'
  * Daftar surah bergaya daftar isi buku: baris dengan garis pemisah, bukan kartu.
  * Di layar lebar dibagi 2 kolom yang dibaca dari atas ke bawah (1–57, 58–114).
  */
-export function SurahList({ surahs }: { surahs: SurahSummary[] }) {
+export function SurahList({ surahs, columns = 2 }: { surahs: SurahSummary[]; columns?: 1 | 2 }) {
   return (
-    <ol className="lg:columns-2 lg:gap-16">
+    <ol className={columns === 2 ? 'lg:columns-2 lg:gap-16' : undefined}>
       {surahs.map((s) => (
         <li key={s.nomor} className="break-inside-avoid border-b border-rule">
           <SurahRow surah={s} />

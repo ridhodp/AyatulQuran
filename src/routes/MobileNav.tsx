@@ -3,14 +3,10 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { IconButton } from '@/components/Button'
 import { copy } from '@/lib/copy'
-
-const ITEMS = [
-  { to: '/', label: copy.nav.surah, end: true },
-  { to: '/tanya', label: copy.chat.nav, end: false },
-]
+import { NAV_ITEMS } from './navItems'
 
 /**
- * Navigasi layar sempit (< 640px): satu tombol menu yang membuka daftar tautan
+ * Navigasi layar < 1024px: satu tombol menu yang membuka daftar tautan
  * di bawah header, bergaya daftar isi seperti beranda.
  */
 export function MobileNav() {
@@ -40,7 +36,7 @@ export function MobileNav() {
   }, [open])
 
   return (
-    <div className="sm:hidden">
+    <div className="lg:hidden">
       <IconButton
         ref={buttonRef}
         aria-label={open ? copy.nav.closeMenu : copy.nav.openMenu}
@@ -70,7 +66,7 @@ export function MobileNav() {
             className="absolute inset-x-0 top-full z-20 border-y border-rule bg-paper shadow-float"
           >
             <ul className="px-5 py-2">
-              {ITEMS.map((item) => (
+              {NAV_ITEMS.map((item) => (
                 <li key={item.to} className="border-b border-rule last:border-b-0">
                   <NavLink
                     to={item.to}

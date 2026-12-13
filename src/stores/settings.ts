@@ -1,7 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import type { QariKey } from '@/api/schemas'
-import { DEFAULT_QARI, isMeccaImam } from '@/features/audio/qaris'
+import { DEFAULT_QARI, isQariId, type QariId } from '@/features/audio/qaris'
 
 export type ThemePreference = 'light' | 'dark'
 export type ArabicSize = 1 | 2 | 3 | 4 | 5
@@ -14,7 +13,7 @@ export type Settings = {
   showLatin: boolean
   showTranslation: boolean
   theme: ThemePreference
-  qari: QariKey
+  qari: QariId
   autoScroll: boolean
 }
 
@@ -43,10 +42,13 @@ export const DEFAULT_SETTINGS: Settings = {
  * v1 → v2: aplikasi kini hanya menawarkan imam Masjidil Haram. Qari lain yang tersimpan
  * (default v1 adalah Al-Afasi) diganti ke default.
  * v2 → v3: pilihan tema 'system' dihapus; dikunci ke tema perangkat saat migrasi.
+ * v3 → v4: daftar qari diperluas (sumber EveryAyah); id yang tidak dikenal kembali ke default.
  */
 export function migrateSettings(persisted: unknown, version: number): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(persisted as Partial<Settings>) }
-  if (version < 2 && !isMeccaImam(s.qari)) s.qari = DEFAULT_QARI
+  // v1 memakai Al-Afasi sebagai bawaan; saat itu diganti ke As-Sudais, tetap dipertahankan.
+  if (version < 2 && !['01', '03', '06'].includes(s.qari)) s.qari = DEFAULT_QARI
+  if (!isQariId(s.qari)) s.qari = DEFAULT_QARI
   if (s.theme !== 'light' && s.theme !== 'dark') s.theme = deviceTheme()
   return s
 }
@@ -64,7 +66,7 @@ export const useSettings = create<SettingsStore>()(
     }),
     {
       name: SETTINGS_STORAGE_KEY,
-      version: 3,
+      version: 4,
       migrate: migrateSettings,
       storage: createJSONStorage(() => localStorage),
       partialize: (s): Settings => ({

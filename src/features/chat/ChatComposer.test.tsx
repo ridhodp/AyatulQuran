@@ -52,14 +52,14 @@ describe('ChatComposer — input suara', () => {
     expect(screen.getByText(/Mendengarkan/)).toBeInTheDocument()
 
     act(() => rec.say('buka surah', false))
-    expect(screen.getByLabelText("Pertanyaan tentang Al-Qur'an")).toHaveValue('buka surah')
+    expect(screen.getByLabelText('Pertanyaan seputar Islam')).toHaveValue('buka surah')
 
     act(() => {
       rec.say('buka surah yasin', true)
       rec.onend?.()
     })
     expect(onSubmit).toHaveBeenCalledWith('buka surah yasin')
-    expect(screen.getByLabelText("Pertanyaan tentang Al-Qur'an")).toHaveValue('')
+    expect(screen.getByLabelText('Pertanyaan seputar Islam')).toHaveValue('')
     expect(screen.getByRole('button', { name: 'Tanya dengan suara' })).toHaveAttribute(
       'aria-pressed',
       'false',

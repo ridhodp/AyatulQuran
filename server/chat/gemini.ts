@@ -3,6 +3,8 @@ import {
   FinishReason,
   FunctionCallingConfigMode,
   GoogleGenAI,
+  HarmBlockThreshold,
+  HarmCategory,
   type Content,
   type Part,
 } from '@google/genai'
@@ -22,6 +24,30 @@ const BLOCKED_REASONS = new Set<FinishReason | undefined>([
   FinishReason.BLOCKLIST,
   FinishReason.SPII,
 ])
+
+/**
+ * Pelecehan & konten seksual diblokir sejak tingkat rendah. Kebencian & bahaya baru dari
+ * tingkat sedang, supaya pertanyaan sah (hukum qishash, sejarah perang Nabi, pandangan
+ * Islam tentang agama lain) tidak ikut terblokir.
+ */
+const SAFETY_SETTINGS = [
+  {
+    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+    threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+]
 
 export function createGeminiProvider({
   apiKey,
@@ -54,6 +80,8 @@ export function createGeminiProvider({
                   mode: lastRound ? FunctionCallingConfigMode.NONE : FunctionCallingConfigMode.AUTO,
                 },
               },
+              // Lapis terakhir setelah system prompt & saringan kata kasar di handler.
+              safetySettings: SAFETY_SETTINGS,
               maxOutputTokens: 1500,
               abortSignal: signal,
             },

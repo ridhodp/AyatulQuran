@@ -65,6 +65,7 @@ export const ChatErrorCodeSchema = z.enum([
   'rate_limited',
   'quota_exhausted',
   'blocked',
+  'inappropriate',
   'unavailable',
   'not_configured',
 ])
